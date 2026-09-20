@@ -11,15 +11,16 @@ import { LAYER_FLY } from '../core/types';
 
 export type CamMode = 'orbit' | 'fly' | 'asteroid';
 
-const UP = new THREE.Vector3(0, 1, 0), IDENTITY = new THREE.Quaternion();
-// three.js cameras look down -z; the fly looks along +x.
-const FORWARD_TO_X = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0));
-const FOV: Record<CamMode, number> = { orbit: 42, fly: 100, asteroid: 62 };
+const UP = new THREE.Vector3(0, 1, 0), ORIGIN = new THREE.Vector3(), IDENTITY = new THREE.Quaternion();
+const FOV: Record<CamMode, number> = { orbit: 42, fly: 110, asteroid: 62 };
 
 export class CameraRig {
   mode: CamMode = 'orbit';
   selected: Asteroid | null = null;
   onChange: ((mode: CamMode, selected: Asteroid | null) => void) | null = null;
+  /** Fly-local direction the brain currently flags as the threat; the head camera turns toward it (a head saccade). */
+  gazeTarget: (() => [number, number, number] | null) | null = null;
+  private gaze = new THREE.Vector3(1, 0, 0); private gazeGoal = new THREE.Vector3();
   private saved = { pos: new THREE.Vector3(4, 3.5, 18), target: new THREE.Vector3() };
   private returning = 0;
   private desiredPos = new THREE.Vector3(); private desiredQuat = new THREE.Quaternion();
@@ -62,7 +63,11 @@ export class CameraRig {
     if (this.mode === 'fly') {
       this.fly.eyePosition(this.desiredPos);
       this.headQ.copy(this.fly.group.quaternion).slerp(IDENTITY, 0.65); // the head is gaze-stabilised: only a third of the body's bank
-      this.desiredQuat.copy(this.headQ).multiply(FORWARD_TO_X);
+      const t = this.gazeTarget?.();
+      this.gazeGoal.set(1, 0, 0);
+      if (t) this.gazeGoal.set(t[0], t[1], t[2]).multiplyScalar(0.85).add(this.tmp.set(0.15, 0, 0)).normalize(); // look at the loom, biased forward
+      this.gaze.lerp(this.gazeGoal, 1 - Math.exp(-7 * dt)).normalize();
+      this.m.lookAt(ORIGIN, this.gaze, UP); this.desiredQuat.setFromRotationMatrix(this.m).premultiply(this.headQ);
     } else {
       const a = this.selected!, dir = this.tmp.copy(a.vel).normalize();
       this.desiredPos.copy(a.mesh.position).addScaledVector(dir, -(a.radius * 2.6 + 3)).addScaledVector(UP, a.radius * 0.8 + 1.2);

@@ -44,6 +44,7 @@ async function main() {
 
   const rig = new CameraRig(camera, orbit, fly, field);
   rig.onChange = m => ui.setCamera(m, m === 'asteroid' ? 'riding the rock · esc to leave' : m === 'fly' ? 'what a camera in the fly\'s head sees' : 'click a rock to ride it');
+  rig.gazeTarget = () => brain.activity.threatDir;
   const thrower = new Thrower(canvas, camera, () => fly.group.position);
   thrower.pickables = () => field.list.map(a => ({ position: a.mesh.position, radius: a.radius * 1.2, ref: a }));
   thrower.onSelect = ref => rig.set('asteroid', ref as Asteroid);
