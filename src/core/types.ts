@@ -54,6 +54,8 @@ export interface Environment {
   readonly name: string;
   build(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Promise<void>;
   update(dt: number, elapsed: number): void;
+  /** Optional: point the environment's backdrop at a subject (the fly) so it stays legible against it. */
+  focus?(point: THREE.Vector3 | null, camera: THREE.PerspectiveCamera): void;
   dispose(): void;
 }
 

@@ -13,7 +13,7 @@ npm run dev      # http://localhost:5173
 
 | Panel | What it shows |
 |---|---|
-| **Main view** | A NeuroMechFly body hovering in a clean starfield, real NASA asteroid shapes (Bennu, Toutatis, Geographos, Golevka, Kleopatra) plus procedural rocks. Click anywhere to throw from there at the fly; the camera follows the fly's darts. |
+| **Main view** | A NeuroMechFly body hovering in a clean starfield over a soft backdrop wash that tracks the fly so its silhouette stays readable (main camera only — the retinas still see a black sky), real NASA asteroid shapes (Bennu, Toutatis, Geographos, Golevka, Kleopatra) plus procedural rocks. Click anywhere to throw from there at the fly; the camera follows the fly's darts. |
 | **Brain stimuli** (top right) | All **32,511 neurons of the looming-escape pathway** at their real FlyWire 3D coordinates, lit by the model's activity; the other 106,744 neurons dimmed behind them. Real synapse counts between cell types from `connections.csv`. |
 | **Fly's eyes** (below) | Two 721-ommatidia hexagonal retinas (the flyvis / flygym lattice), each a 170° fisheye with optical axes yawed ±65° — 40° binocular overlap in front, ~5.7° per ommatidium. Overlays: T4/T5 motion vectors, LC4 size, LPLC2 loom, Giant Fiber spike. |
 
@@ -91,5 +91,5 @@ throws from four directions (expect dodges) and a brain-off control (expect a hi
 
 ## Adding an environment
 
-Implement `Environment` from `src/core/types.ts` (`build`, `update`, `dispose`) and swap it in
+Implement `Environment` from `src/core/types.ts` (`build`, `update`, `dispose`, and optionally `focus`) and swap it in
 `src/main.ts`. Anything on `LAYER_WORLD` is seen by the fly; put effects on `LAYER_FX`.

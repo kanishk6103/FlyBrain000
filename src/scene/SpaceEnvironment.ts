@@ -9,6 +9,9 @@ export class SpaceEnvironment implements Environment {
   readonly name = 'deep space';
   private group = new THREE.Group();
   private dust!: THREE.Points;
+  private backdrop!: THREE.ShaderMaterial;
+  private focusGoal = new THREE.Vector2();
+  private ndc = new THREE.Vector3();
   private envTex: THREE.Texture | null = null;
 
   async build(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
@@ -16,6 +19,31 @@ export class SpaceEnvironment implements Environment {
     const pmrem = new THREE.PMREMGenerator(renderer);
     this.envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
     scene.environment = this.envTex; scene.environmentIntensity = 0.28;
+
+    // Backdrop: a cool pool of light that sits behind the fly so its silhouette — dark wings,
+    // thin legs — reads against something instead of dissolving into black. LAYER_FX, so only the
+    // main camera sees it: the retinas keep looking at the plain dark sky above and the brain's
+    // input is unchanged. Vignetted back to black under the UI panels.
+    this.backdrop = new THREE.ShaderMaterial({
+      uniforms: { uFocus: { value: new THREE.Vector2() }, uAspect: { value: 16 / 9 } },
+      vertexShader: `varying vec2 vNdc; void main(){ vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
+      fragmentShader: `
+        uniform vec2 uFocus; uniform float uAspect; varying vec2 vNdc;
+        void main(){
+          vec2 p = (vNdc - uFocus) * vec2(uAspect, 1.0);
+          float pool = exp(-dot(p, p) * 0.75);                          // wide wash behind the fly
+          float core = exp(-length(p) * 4.0);                           // a little denser right at it
+          float vig = 1.0 - smoothstep(0.55, 1.35, length(vNdc * vec2(uAspect, 1.0)) * 0.62);
+          vec3 col = vec3(0.004, 0.007, 0.018)
+                   + vec3(0.075, 0.125, 0.205) * pool * vig
+                   + vec3(0.020, 0.040, 0.065) * core * vig;
+          col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.545) - 0.5) / 255.0; // debanding
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.backdrop);
+    bg.frustumCulled = false; bg.renderOrder = -1000; bg.layers.set(LAYER_FX); this.group.add(bg);
 
     // Stars: static point sprites on a far sphere. Static means they adapt away in the fly's eye.
     const n = 6500, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
@@ -52,7 +80,19 @@ export class SpaceEnvironment implements Environment {
     scene.add(this.group);
   }
 
-  update(_dt: number, elapsed: number) { this.dust.rotation.y = elapsed * 0.006; }
+  /** Keep the backdrop's light pool behind `point` (the fly), so it reads against it wherever it darts. */
+  focus(point: THREE.Vector3 | null, camera: THREE.PerspectiveCamera) {
+    this.backdrop.uniforms.uAspect.value = camera.aspect;
+    if (!point) return this.focusGoal.set(0, 0);
+    this.ndc.copy(point).project(camera);
+    if (this.ndc.z > 1) return this.focusGoal.set(0, 0); // behind the camera: fall back to centre
+    this.focusGoal.set(THREE.MathUtils.clamp(this.ndc.x, -0.85, 0.85), THREE.MathUtils.clamp(this.ndc.y, -0.85, 0.85));
+  }
+
+  update(dt: number, elapsed: number) {
+    this.dust.rotation.y = elapsed * 0.006;
+    (this.backdrop.uniforms.uFocus.value as THREE.Vector2).lerp(this.focusGoal, 1 - Math.exp(-6 * dt)); // keeps up with a dart
+  }
 
   dispose() { this.group.parent?.remove(this.group); this.envTex?.dispose(); }
 }

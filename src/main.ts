@@ -71,7 +71,9 @@ async function main() {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.05) * (ui.settings.slowmo ? 0.25 : 1);
     elapsed += dt;
-    rig.update(dt); env.update(dt, elapsed);
+    rig.update(dt);
+    env.focus?.(rig.mode === 'fly' ? null : fly.group.position, camera); // backdrop pool follows the fly
+    env.update(dt, elapsed);
     if (ui.settings.barrage && (barrageIn -= dt) <= 0) { thrower.throwRandom(); barrageIn = 0.8 + Math.random() * 1.5; }
 
     const { hits, passes } = field.update(dt, fly.group.position, FLY_RADIUS, camera);
