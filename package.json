@@ -1,0 +1,26 @@
+{
+  "name": "flybrain",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A fruit fly whose FlyWire escape circuit dodges asteroids you throw at it.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data": "python3 tools/build_brain_data.py && python3 tools/build_fly_rig.py",
+    "test": "tsx tools/brain_test.ts",
+    "verify": "node tools/verify.mjs"
+  },
+  "dependencies": {
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0",
+    "playwright": "^1.63.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  }
+}

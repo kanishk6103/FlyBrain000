@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlyBrain · Asteroid Dodge</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="main-canvas"></canvas>
+
+    <header id="title">
+      <h1>Fly<span>Brain</span></h1>
+      <p>A <em>Drosophila</em> escape circuit rebuilt from the FlyWire connectome, wired to a NeuroMechFly body.</p>
+      <div class="chips"><span>FlyWire v783</span><span>NeuroMechFly v2</span><span>2 × 721 ommatidia</span><span>no training</span></div>
+    </header>
+
+    <div id="cam" class="panel">
+      <button class="seg on" data-cam="orbit">Orbit<kbd>1</kbd></button>
+      <button class="seg" data-cam="fly">Fly's view<kbd>2</kbd></button>
+      <button class="seg" data-cam="asteroid">Asteroid POV<kbd>3</kbd></button>
+      <small id="cam-hint">click a rock to ride it</small>
+    </div>
+
+    <aside id="right">
+      <section class="panel" id="brain-panel">
+        <h2>Brain stimuli <small id="brain-sub">loading…</small></h2>
+        <canvas id="brain-canvas"></canvas>
+        <div id="brain-legend"></div>
+        <div id="brain-synapses"></div>
+      </section>
+      <section class="panel" id="eye-panel">
+        <h2>Fly's eyes <small>721 ommatidia each · 170° · ±65°</small></h2>
+        <canvas id="eye-canvas"></canvas>
+        <div id="eye-legend">
+          <span><i style="background:#cfd8ea"></i>photoreceptor</span>
+          <span><i style="background:#3ee6ff"></i>T4/T5 motion</span>
+          <span><i style="background:#ff8f3d"></i>LC4 size</span>
+          <span><i style="background:#ffb340"></i>LPLC2 loom</span>
+          <span><i style="background:#ff4d5e"></i>Giant Fiber</span>
+        </div>
+      </section>
+    </aside>
+
+    <section class="panel" id="controls">
+      <h2>Throw <small>click in space</small><button id="btn-throw" class="primary">Random<kbd>space</kbd></button></h2>
+      <label><span>Speed</span><output id="out-speed">12</output><small>BL / s</small>
+        <input id="in-speed" type="range" min="4" max="90" step="1" value="12" /></label>
+      <label><span>Launch distance</span><output id="out-dist">40</output><small>BL</small>
+        <input id="in-dist" type="range" min="15" max="140" step="1" value="40" /></label>
+      <label><span>Asteroid size</span><output id="out-size">2.0</output><small>BL ±30%</small>
+        <input id="in-size" type="range" min="0.4" max="5" step="0.1" value="2" /></label>
+      <label><span>Escape sensitivity</span><output id="out-sens">1.0</output><small>× GF gain</small>
+        <input id="in-sens" type="range" min="0.2" max="4" step="0.1" value="1" /></label>
+      <div class="row">
+        <button id="btn-barrage" class="toggle">Barrage<kbd>b</kbd></button>
+        <button id="btn-slowmo" class="toggle">Slow-mo<kbd>s</kbd></button>
+        <button id="btn-vectors" class="toggle">Vectors<kbd>v</kbd></button>
+        <button id="btn-brain" class="toggle on">Brain<kbd>n</kbd></button>
+        <button id="btn-reset" class="ghost">Reset<kbd>r</kbd></button>
+      </div>
+    </section>
+
+    <div id="hud" class="panel">
+      <div class="stat"><b id="hud-rt">—</b><span>reaction · ms</span></div>
+      <div class="stat good"><b id="hud-dodges">0</b><span>dodges</span></div>
+      <div class="stat bad"><b id="hud-hits">0</b><span>hits</span></div>
+      <div class="stat"><b id="hud-inflight">0</b><span>in flight</span></div>
+      <div class="stat gf"><b id="hud-gf"><i></i></b><span>giant fiber</span></div>
+    </div>
+
+    <div id="flash"></div>
+    <div id="loading"><div class="spinner"></div><p id="loading-text">Waking the fly…</p></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
